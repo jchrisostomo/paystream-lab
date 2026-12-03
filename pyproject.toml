@@ -1,0 +1,17 @@
+[project]
+name = "paystream-lab"
+version = "0.1.0"
+description = "Laboratório para simular um datalake de transações em streaming."
+readme = "README.md"
+authors = [
+    { name = "João Chrisóstomo", email = "joao.chrisostomo@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+paystream-lab = "paystream_lab:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
