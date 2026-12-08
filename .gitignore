@@ -17,3 +17,6 @@ wheels/
 
 # VS Code
 .vscode
+
+# Terraform local values (contain the study DB password)
+terraform/local.auto.tfvars
