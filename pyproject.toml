@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "boto3>=1.44.21",
+    "dbt-duckdb>=1.11.1",
     "psycopg[binary]>=3.3.9",
 ]
 
