@@ -1,7 +1,7 @@
 """Backfill: gera o histórico de vendas e grava no Postgres, em lotes.
 
 Uso (a partir da raiz do projeto):
-    python src/paystream_lab/backfill.py --n-cob 10000 --months 18
+    python src/paystream_lab/generator/backfill.py --n-cob 10000 --months 18
 
 Antes de rodar, confira se NÃO existe slot de replicação (CDC) no banco:
     SELECT slot_name FROM pg_replication_slots;

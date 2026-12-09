@@ -1,7 +1,7 @@
 """Stream: gera vendas continuamente, com um relógio simulado.
 
 Uso (a partir da raiz do projeto):
-    python src/paystream_lab/stream.py --rate 2 --clock-speed 60
+    python src/paystream_lab/generator/stream.py --rate 2 --clock-speed 60
 
 --rate         média de vendas por segundo REAL (ao longo do dia simulado)
 --clock-speed  segundos simulados que passam a cada segundo real.
