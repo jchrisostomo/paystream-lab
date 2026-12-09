@@ -4,7 +4,6 @@ module "s3" {
   source = "./modules/s3"
 }
 
-
 output "bronze_bucket_name" {
   value = module.s3.bronze_bucket_name
 }
@@ -32,3 +31,12 @@ output "db_port" {
   value = module.rds.db_port
 }
 
+# Kinesis
+
+module "kinesis" {
+  source = "./modules/kinesis"
+}
+
+output "kinesis_stream_name" {
+  value = module.kinesis.stream_name
+}
