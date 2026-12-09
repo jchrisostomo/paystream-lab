@@ -40,3 +40,11 @@ module "kinesis" {
 output "kinesis_stream_name" {
   value = module.kinesis.stream_name
 }
+
+# FIrehose
+
+module "firehose" {
+  source             = "./modules/firehose"
+  kinesis_stream_arn = module.kinesis.stream_arn
+  bronze_bucket_arn  = module.s3.bronze_bucket_arn
+}

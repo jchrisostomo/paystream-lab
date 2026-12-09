@@ -5,6 +5,10 @@ output "bronze_bucket_name" { # nome da saída (você escolhe)
   value       = aws_s3_bucket.bronze.bucket # o valor devolvido
 }
 
+output "bronze_bucket_arn" {
+  value = aws_s3_bucket.bronze.arn
+}
+
 output "silver_bucket_name" {
   description = "Retorna o nome do bucket silver (clean data)"
   value       = aws_s3_bucket.silver.bucket
