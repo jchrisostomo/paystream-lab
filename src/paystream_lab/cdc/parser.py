@@ -4,7 +4,7 @@ CABECALHO = re.compile(r"table (\w+)\.(\w+): (\w+): ")
 COLUNA = re.compile(r"(\w+)\[([^\]]+)\]:(?:'((?:[^']|'')*)'|(\S+))")
 
 TIPOS_INTEIROS = {"smallint", "integer", "bigint"}
-
+OPERACOES = {"INSERT", "UPDATE"}
 
 def converter(tipo, entre_aspas, solto):
     if entre_aspas is not None:
@@ -25,7 +25,7 @@ def parse_change(linha):
         raise ValueError(f"linha não reconhecida: {linha!r}")
 
     schema, tabela, op = cabecalho.groups()
-    if op != "INSERT":
+    if op not in OPERACOES:
         raise ValueError(f"operação não suportada: {op}")
 
     dados = {}

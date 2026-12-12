@@ -24,6 +24,26 @@ LINHA_PIX = (
     "atualizado_em[timestamp with time zone]:'2026-12-07 07:05:19.375991+00'"
 )
 
+LINHA_COB_UPDATE = (
+    "table public.cob: UPDATE: txid[text]:'784ffdd7bf1e4fbcb1c38356b777c319' "
+    "revisao[integer]:0 status[text]:'ATIVA' "
+    "chave[character varying]:'3f2b8a10-5c4d-4e7a-9b1f-000000000003' "
+    "calendario_criacao[timestamp with time zone]:'2025-06-15 03:00:31.128663+00' "
+    "calendario_expiracao[integer]:86400 valor_original[numeric]:10.44 "
+    "solicitacao_pagador[character varying]:null "
+    "criado_em[timestamp with time zone]:'2025-06-15 03:00:31.128663+00' "
+    "atualizado_em[timestamp with time zone]:'2025-06-15 03:00:31.128663+00'"
+)
+
+
+def test_update_em_cob():
+    evento = parse_change(LINHA_COB_UPDATE)
+
+    assert evento["op"] == "UPDATE"
+    assert evento["table"] == "cob"
+    assert evento["data"]["revisao"] == 0
+    assert evento["data"]["status"] == "ATIVA"
+    assert len(evento["data"]) == 10
 
 def test_begin_e_commit_viram_none():
     assert parse_change("BEGIN 941") is None
@@ -61,7 +81,7 @@ def test_aspa_escapada_no_texto():
 
 def test_operacao_nao_suportada():
     with pytest.raises(ValueError):
-        parse_change("table public.cob: UPDATE: old-key: id[integer]:1")
+        parse_change("table public.cob: DELETE: txid[text]:'abc'")
 
 
 def test_linha_desconhecida():
