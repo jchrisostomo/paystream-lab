@@ -102,6 +102,15 @@ def make_pix(cob, paid_at):
 # 3) devolucao
 # --------------------------------------------------------------------------
 
+def refund_amount(pix):
+    """Valor de uma devolução: o total (60%) ou uma parte de 10% a 90% do pix."""
+    if random.random() < PROBABILITY_FULL_REFUND:
+        return pix["valor"]
+    # parcial: de 10% a 90% do valor, no mínimo 1 centavo
+    partial = float(pix["valor"]) * (0.10 + 0.80 * random.random())
+    return max(Decimal("0.01"), money(partial))
+
+
 def make_devolucao(pix, requested_at, latest_allowed=None):
     """Cria uma devolução (total ou parcial) do pix.
 
@@ -109,12 +118,7 @@ def make_devolucao(pix, requested_at, latest_allowed=None):
     """
     failed = random.random() < PROBABILITY_REFUND_FAILED
 
-    if random.random() < PROBABILITY_FULL_REFUND:
-        amount = pix["valor"]
-    else:
-        # parcial: de 10% a 90% do valor, no mínimo 1 centavo
-        partial = float(pix["valor"]) * (0.10 + 0.80 * random.random())
-        amount = max(Decimal("0.01"), money(partial))
+    amount = refund_amount(pix)
 
     if failed:
         settled_at = None  # não realizada: nunca liquidou
@@ -189,3 +193,98 @@ def make_sale(created_at, sale_number, latest_allowed=None):
         cob["atualizado_em"] = removed_at
 
     return cob, pix, devolucao
+
+
+# --------------------------------------------------------------------------
+# 5) Ciclo de vida no stream
+# --------------------------------------------------------------------------
+# No stream, a venda não nasce pronta: cada etapa é uma transação separada
+# (INSERT na criação e UPDATE quando o estado muda), como num sistema real.
+# O backfill continua usando make_sale, que monta o estado final de uma vez.
+
+SHARE_REMOVED_BY_PSP = 1 / 3   # das cobranças removidas, a fração removida pelo PSP
+MAX_REACTION_SECONDS = 3600    # prazo máximo para uma cobrança ser paga ou removida
+
+
+def draw_outcome():
+    """Sorteia o destino de uma cobrança ATIVA: "paid", "removed" ou "active"."""
+    roll = random.random()
+    if roll < PROBABILITY_PAID:
+        return "paid"
+    if roll < PROBABILITY_PAID + PROBABILITY_STILL_ACTIVE:
+        return "active"
+    return "removed"
+
+
+def seconds_to_react():
+    """Tempo até a cobrança ser paga ou removida: de 10 s a 1 h."""
+    return 10 + random.random() * (MAX_REACTION_SECONDS - 10)
+
+
+def pay_cob(cob, paid_at):
+    """Devolve (cob atualizada, pix): a cobrança vira CONCLUIDA (revisão 1)."""
+    paid = {**cob, "status": "CONCLUIDA", "revisao": 1, "atualizado_em": paid_at}
+    return paid, make_pix(cob, paid_at)
+
+
+def remove_cob(cob, removed_at):
+    """Devolve a cobrança removida (revisão 1), pela loja ou pelo PSP."""
+    if random.random() < SHARE_REMOVED_BY_PSP:
+        status = "REMOVIDA_PELO_PSP"
+    else:
+        status = "REMOVIDA_PELO_USUARIO_RECEBEDOR"
+    return {**cob, "status": status, "revisao": 1, "atualizado_em": removed_at}
+
+
+def refund_delay_seconds():
+    """No stream, a devolução é pedida de 1 h a 48 h depois do pix.
+
+    (No backfill vai até 15 dias; no stream, com o relógio acelerado, isso
+    levaria horas reais para aparecer.)
+    """
+    return 3600 + random.random() * 47 * 3600
+
+
+def settle_delay_seconds():
+    """Tempo até a devolução ser liquidada: de 5 s a 60 s."""
+    return 5 + random.random() * 55
+
+
+def open_devolucao(pix, requested_at):
+    """Devolução recém-pedida: EM_PROCESSAMENTO, ainda sem liquidação."""
+    return {
+        "end_to_end_id": pix["end_to_end_id"],
+        "id": "dev" + uuid.uuid4().hex[:10],
+        # rtr_id = D + ISPB do pix (8) + aaaammddhhmm (12) + 11 caracteres = 32
+        "rtr_id": (
+            "D" + pix["end_to_end_id"][1:9]
+            + compact_time(requested_at)
+            + uuid.uuid4().hex[:11]
+        ),
+        "valor": refund_amount(pix),
+        "natureza": "ORIGINAL",
+        "descricao": None,
+        "horario_solicitacao": requested_at,
+        "horario_liquidacao": None,
+        "status": "EM_PROCESSAMENTO",
+        "motivo": None,
+        "criado_em": requested_at,
+        "atualizado_em": requested_at,
+    }
+
+
+def settle_devolucao(devolucao, settled_at):
+    """Fecha a devolução: DEVOLVIDO (com liquidação) ou NAO_REALIZADO."""
+    if random.random() < PROBABILITY_REFUND_FAILED:
+        return {
+            **devolucao,
+            "status": "NAO_REALIZADO",
+            "motivo": "Saldo insuficiente",
+            "atualizado_em": settled_at,
+        }
+    return {
+        **devolucao,
+        "status": "DEVOLVIDO",
+        "horario_liquidacao": settled_at,
+        "atualizado_em": settled_at,
+    }
