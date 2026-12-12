@@ -20,3 +20,8 @@ wheels/
 
 # Terraform local values (contain the study DB password)
 terraform/local.auto.tfvars
+
+# dbt / DuckDB
+*.duckdb
+*.duckdb.wal
+dbt/.user.yml

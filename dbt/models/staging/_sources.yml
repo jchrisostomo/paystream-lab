@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Eventos CDC gravados pelo Firehose no bucket datalake-bronze (JSON Lines).
+    schema: main
+    tables:
+      - name: cdc_events
+        identifier: bronze_cdc_events
+        description: >
+          Um evento por linha: operacao, tabela de origem, colunas da linha (data),
+          posicao no log (lsn) e transacao (xid). Criada pela macro create_bronze_view.

@@ -1,0 +1,15 @@
+paystream:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: paystream.duckdb
+      extensions:
+        - httpfs
+      settings:
+        s3_endpoint: localhost:4566
+        s3_use_ssl: false
+        s3_url_style: path
+        s3_access_key_id: test
+        s3_secret_access_key: test
+        s3_region: us-east-1

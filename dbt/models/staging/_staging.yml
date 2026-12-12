@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: stg_cdc_events
+    description: Eventos CDC do bronze, um por linha, com nomes padronizados.
+    columns:
+      - name: tabela
+        description: Tabela de origem no Postgres.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['cob', 'pix', 'devolucao']
+      - name: operacao
+        description: Operacao capturada no log.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['INSERT', 'UPDATE', 'DELETE']
+      - name: lsn
+        description: Posicao no log de transacoes do Postgres.
+        data_tests:
+          - not_null
+      - name: particao_hora_utc
+        description: Hora (UTC) da pasta do S3 onde o Firehose gravou o arquivo.
+        data_tests:
+          - not_null
