@@ -11,10 +11,12 @@ def ler_mudancas(conn, limite):
         return cur.fetchall()
 
 
-def descartar_mudancas(conn, limite):
-    consulta = "SELECT count(*) FROM pg_logical_slot_get_changes(%s, NULL, %s)"
+def descartar_mudancas(conn, ate_lsn, esperado):
+    consulta = "SELECT count(*) FROM pg_logical_slot_get_changes(%s, %s::pg_lsn, NULL)"
     with conn.cursor() as cur:
-        cur.execute(consulta, (SLOT, limite))
+        cur.execute(consulta, (SLOT, ate_lsn))
         quantidade = cur.fetchone()[0]
     conn.commit()
+    if quantidade != esperado:
+        raise RuntimeError(f"consumidas {quantidade} mudanças, mas {esperado} foram lidas")
     return quantidade

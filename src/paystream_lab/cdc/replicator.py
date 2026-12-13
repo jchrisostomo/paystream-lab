@@ -24,7 +24,7 @@ def processar_lote(conn, cliente):
         eventos.append(evento)
 
     enviar(cliente, eventos)
-    descartar_mudancas(conn, LIMITE)
+    descartar_mudancas(conn, linhas[-1][0], len(linhas))
     print(f"{len(eventos)} eventos enviados", flush=True)
     return len(linhas)
 
